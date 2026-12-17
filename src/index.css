@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  :root {
+    --village-bone: #faf9f5;
+    --village-straw: #f2f2ee;
+    --village-forest: #20372f;
+    --village-slate: #2e4343;
+    --village-moss: #46665b;
+    --village-gold: #c89d54;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--village-bone);
+    color: var(--village-slate);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f2f2ee;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #688181;
+    border-radius: 999px;
+  }
+}
+
+/* Rice-terrace organic contour surface */
+.forest-contour-bg {
+  background-color: #20372f;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cpath d='M-60 120C90 60 210 180 350 130C490 80 560 170 700 120' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1.2'/%3E%3Cpath d='M-60 220C110 160 240 280 390 225C520 175 580 265 700 215' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1.1'/%3E%3Cpath d='M-60 330C70 280 200 390 360 335C510 285 590 375 700 325' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1.2'/%3E%3Cpath d='M-60 450C120 395 250 510 410 455C540 405 610 485 700 445' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1.1'/%3E%3Cpath d='M-60 560C100 505 230 615 380 565C520 515 590 595 700 550' stroke='%23ffffff' stroke-opacity='0.05' stroke-width='1.2'/%3E%3Ccircle cx='490' cy='190' r='165' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1.1'/%3E%3Ccircle cx='490' cy='190' r='110' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='1'/%3E%3Ccircle cx='140' cy='460' r='190' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 640px 640px;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* One animation moves two identical strips, including the gap at each seam. */
+.gallery-viewport {
+  overflow: clip;
+}
+
+.gallery-track {
+  --tile-gap: clamp(12px, 1.4vw, 26px);
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 55s linear infinite;
+}
+
+.gallery-strip {
+  display: flex;
+  flex: none;
+  gap: var(--tile-gap);
+  padding-right: var(--tile-gap);
+  width: max(135vw, 1160px);
+  height: clamp(330px, 34vw, 560px);
+}
+
+.gallery-stack,
+.gallery-single {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: var(--tile-gap);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.gallery-single {
+  flex: 2;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+@media (max-width: 850px) {
+  .gallery-track {
+    animation-duration: 38s;
+  }
+}
+
+/* Keyboard users can reach every photo without chasing a moving target. */
+.gallery-viewport:has(:focus-visible) {
+  overflow-x: auto;
+}
+.gallery-track:has(:focus-visible) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-viewport {
+    overflow-x: auto;
+  }
+  .gallery-track {
+    animation: none;
+  }
+  .gallery-strip[aria-hidden="true"] {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
