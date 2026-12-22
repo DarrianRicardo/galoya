@@ -2,58 +2,65 @@
 interface BrandEmblemProps {
   tone?: 'light' | 'dark';
   compact?: boolean;
+  className?: string;
+  /** Show the "Gal Oya / Paddy Huts" wordmark to the right of the badge. */
+  showName?: boolean;
 }
 
-export function BrandEmblem({ tone = 'light', compact = false }: BrandEmblemProps) {
-  const color = tone === 'light' ? 'text-white' : 'text-[#20372f]';
-  const stroke = tone === 'light' ? '#FAF9F5' : '#20372F';
+/**
+ * Round Gal Oya Paddy Huts badge. The source artwork is a square JPG with a
+ * white background, so it is clipped to a circle and framed with a ring that
+ * suits the surface it sits on (gold over the dark hero, forest green on white).
+ */
+export function BrandEmblem({ tone = 'light', compact = false, className, showName = false }: BrandEmblemProps) {
+  const ring =
+    tone === 'light'
+      ? 'ring-2 ring-[#f0c778]/70 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.55)]'
+      : 'ring-1 ring-[#20372f]/20 shadow-[0_6px_18px_-10px_rgba(32,55,47,0.55)]';
+  const size =
+    className ??
+    (compact ? 'w-12 h-12' : 'w-14 h-14 sm:w-16 sm:h-16 md:w-[76px] md:h-[76px]');
+
+  const badge = (
+    <span
+      className={`inline-block shrink-0 select-none rounded-full bg-white overflow-hidden transition-[width,height,box-shadow] duration-300 group-hover:scale-[1.03] ${ring} ${size}`}
+    >
+      <img
+        src="/Logo.jpg"
+        alt={showName ? "" : "Gal Oya Paddy Huts"}
+        width={640}
+        height={640}
+        decoding="async"
+        className="w-full h-full object-cover scale-[1.04]"
+      />
+    </span>
+  );
+
+  if (!showName) return badge;
+
+  const nameColor = tone === 'light' ? 'text-white' : 'text-[#20372f]';
+  const accentColor = tone === 'light' ? 'text-[#f0c778]' : 'text-[#b0843f]';
+  const rule = tone === 'light' ? 'bg-[#f0c778]/60' : 'bg-[#b0843f]/50';
 
   return (
-    <div className={`inline-flex items-center gap-2 sm:gap-3 select-none ${color}`}>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 44 44"
-        fill="none"
-        className={compact ? 'w-9 h-9 shrink-0' : 'w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 shrink-0'}
-        aria-hidden="true"
-      >
-        <circle cx="22" cy="22" r="20.5" stroke={stroke} strokeOpacity="0.45" strokeWidth="1" />
-        <path
-          d="M22 14.5C24.5 14.5 26.5 16.5 26.5 19H17.5C17.5 16.5 19.5 14.5 22 14.5Z"
-          stroke="#c89d54"
-          strokeWidth="1.25"
-        />
-        <path
-          d="M22 8.5V11M13 13.5L14.8 15.3M31 13.5L29.2 15.3M9.5 21.5H12.5M31.5 21.5H34.5"
-          stroke="#c89d54"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M9 26.5C13.5 24 18 24 22 26.5C26 29 30.5 29 35 26.5"
-          stroke={stroke}
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M11 32C15 29.8 18.8 29.8 22 32C25.2 34.2 29 34.2 33 32"
-          stroke={stroke}
-          strokeOpacity="0.65"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="flex flex-col leading-none text-left">
-        <span className="font-heading text-[18px] sm:text-2xl md:text-[28px] font-medium tracking-[0.04em] uppercase whitespace-nowrap">
+    <span className="inline-flex items-center gap-2.5 sm:gap-3.5 select-none">
+      {badge}
+      <span className="flex flex-col items-start leading-none text-left">
+        <span
+          className={`font-heading font-semibold tracking-[0.04em] uppercase whitespace-nowrap text-[19px] sm:text-[24px] md:text-[28px] transition-colors duration-300 ${nameColor}`}
+        >
           Gal Oya
         </span>
-        {!compact && (
-          <span className="text-[8px] sm:text-[10px] md:text-[11px] tracking-[0.2em] sm:tracking-[0.26em] uppercase opacity-75 mt-1 whitespace-nowrap">
+        <span className="flex items-center gap-2 mt-1 sm:mt-1.5">
+          <span aria-hidden="true" className={`h-px w-3 sm:w-5 ${rule}`} />
+          <span
+            className={`text-[9px] sm:text-[10.5px] md:text-[11.5px] font-medium tracking-[0.24em] sm:tracking-[0.3em] uppercase whitespace-nowrap transition-colors duration-300 ${accentColor}`}
+          >
             Paddy Huts
           </span>
-        )}
-      </div>
-    </div>
+        </span>
+      </span>
+    </span>
   );
 }
 

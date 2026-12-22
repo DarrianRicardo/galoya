@@ -7,6 +7,7 @@ interface ExperienceCardProps {
   description?: string;
   kicker?: string;
   image: string;
+  imagePosition?: string;
   alt: string;
   ctaLabel?: string;
   onExplore: () => void;
@@ -20,6 +21,7 @@ export function ExperienceCard({
   description,
   kicker,
   image,
+  imagePosition,
   alt,
   ctaLabel = 'Explore',
   onExplore,
@@ -41,6 +43,7 @@ export function ExperienceCard({
       {!imgFailed ? (
         <motion.img loading="lazy" decoding="async"
           src={image}
+          style={{ objectPosition: imagePosition }}
           alt={alt}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}

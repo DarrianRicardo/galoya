@@ -12,12 +12,11 @@ import type { JournalArticle, PageRoute } from '../data/galOyaData';
 
 interface HomeProps {
   handleNavigate: (route: PageRoute, section?: string) => void;
-  handleOpenReservation: (hutId?: string) => void;
   setLightboxPhoto: (photo: {src: string; alt: string} | null) => void;
   setSelectedArticle: (article: JournalArticle | null) => void;
 }
 
-export function HomePage({handleNavigate, handleOpenReservation, setLightboxPhoto, setSelectedArticle}: HomeProps) {
+export function HomePage({handleNavigate, setLightboxPhoto, setSelectedArticle}: HomeProps) {
   const skipIntro = Boolean(globalThis.location?.hash) || new URLSearchParams(globalThis.location?.search).get('autostart') === '1';
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#2e4343]">
@@ -25,7 +24,6 @@ export function HomePage({handleNavigate, handleOpenReservation, setLightboxPhot
         <HeroSection
           currentRoute="/"
           onNavigate={handleNavigate}
-          onOpenReservation={() => handleOpenReservation()}
           skipIntro={skipIntro}
         />
         <ExperiencesSection onNavigate={handleNavigate} />
@@ -36,9 +34,7 @@ export function HomePage({handleNavigate, handleOpenReservation, setLightboxPhot
             setLightboxPhoto(photo);
           }}
         />
-        <HideawaysSection
-          onReserveHut={(hutId) => handleOpenReservation(hutId)}
-        />
+        <HideawaysSection onNavigate={handleNavigate} />
         <AmenitiesSection onNavigate={handleNavigate} />
         <DiscoverMarqueeSection
           onOpenLightbox={(photo) => {
@@ -58,7 +54,6 @@ export function HomePage({handleNavigate, handleOpenReservation, setLightboxPhot
       <Footer
         currentRoute="/"
         onNavigate={handleNavigate}
-        onOpenReservation={() => handleOpenReservation()}
       />
     </div>
   );

@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
-export function BotanicalBackground({ placement }: { placement: 'footer' | 'about' }) {
+export function BotanicalBackground({ placement }: { placement: 'footer' | 'about' | 'drawer' | 'hero' }) {
   const shouldReduceMotion = useReducedMotion();
+  const eager = placement === 'hero';
 
   return (
     <>
-      <motion.img loading="lazy" decoding="async"
+      <motion.img loading={eager ? 'eager' : 'lazy'} decoding="async"
         src="/images/footer_botanical_frame.webp"
         alt=""
         aria-hidden="true"

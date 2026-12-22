@@ -1,16 +1,18 @@
-import { IMAGES, type PageRoute } from '../data/galOyaData';
+import { ACCOMMODATION_IMAGES, IMAGES, type PageRoute } from '../data/galOyaData';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 import { StaggerHeading } from './MotionPrimitives';
 import { AboutPage } from '../pages/AboutPage';
 import { ExperiencesPage } from '../pages/ExperiencesPage';
-import { WellnessPage } from '../pages/WellnessPage';
 import { ContactPage } from '../pages/ContactPage';
+import { GalleryPage } from '../pages/GalleryPage';
+import { AccommodationPage } from '../pages/AccommodationPage';
 
 const pages = {
   '/about': AboutPage,
   '/seasonal-experiences': ExperiencesPage,
-  '/spa-wellness': WellnessPage,
+  '/accommodation': AccommodationPage,
+  '/gallery': GalleryPage,
   '/contact': ContactPage,
 };
 
@@ -18,7 +20,6 @@ export interface PageProps {
   route: Exclude<PageRoute, '/'>;
   activeSection?: string;
   onNavigate: (route: PageRoute, section?: string) => void;
-  onOpenReservation: (hutId?: string) => void;
 }
 
 const ROUTE_META: Record<
@@ -29,77 +30,84 @@ const ROUTE_META: Record<
     kicker: 'About Us · Gal Oya Paddy Huts',
     title: 'Where Luxury\nMeets Wild Nature',
     lead: 'Explore the rice fields, village cooking and wildlife of Gal Oya from a traditional thatched hut.',
-    banner: IMAGES.heroPaddyHuts,
-    bannerAlt: 'Gal Oya Paddy Huts rising above mirrored emerald terraces beside the lake at dawn.',
+    banner: IMAGES.hutsLanternPathway,
+    bannerAlt: 'Blue-roofed huts with lantern-lit pathways beside green paddy fields at dusk, with a mountain behind.',
   },
   '/seasonal-experiences': {
-    kicker: 'Adventure Starts Here · Must-Do Activities',
-    title: 'Explore Our\nMust-Do Activities',
-    lead: 'From swimming elephants on Senanayake Lake and uncrowded National Park jeep safaris to Gal Oya River mornings, Rathugala Vadda traditions, and ancient Rajagalathenna ruins.',
-    banner: IMAGES.jeepSafari,
-    bannerAlt: 'Open safari jeep overlooking wild Asian elephants and forested hills in Gal Oya National Park.',
+    kicker: 'Experiences · Gal Oya Paddy Huts',
+    title: 'Adventure Starts\nHere',
+    lead: 'Swimming elephants on Senanayake Lake, uncrowded jeep safaris, ancient ruins and Vadda traditions. Then slow down with village cooking, paddy farming, kayaking and the spa.',
+    banner: ACCOMMODATION_IMAGES.tentsDaytime,
+    bannerAlt: 'A farmer ploughing a flooded paddy field in front of the tented huts.',
   },
-  '/spa-wellness': {
-    kicker: 'Ayurveda & Wellness',
-    title: 'Hela Wedakama\nby the Stream',
-    lead: 'Time-honored Sri Lankan forest medicine practised in carved river-stone pavilions beside cool mountain brooks.',
-    banner: IMAGES.herbalAyurveda,
-    bannerAlt: 'Carved stone Ayurveda bath scattered with frangipani petals beside stream.',
+  '/accommodation': {
+    kicker: 'Accommodation · Gal Oya Paddy Huts',
+    title: 'Sleep Beside\nthe Paddy Fields',
+    lead: 'Tented huts with proper beds, private bathrooms and verandas, set on the edge of the rice fields and lit by lanterns at night.',
+    banner: ACCOMMODATION_IMAGES.tentsAtNight,
+    bannerAlt: 'The row of tented huts lit up at night beside a pond and stepping-stone path.',
+  },
+  '/gallery': {
+    kicker: 'Gallery · Gal Oya Paddy Huts',
+    title: 'Moments From\nthe Paddy Fields',
+    lead: 'Thatched huts at sunrise, clay-pot feasts, elephants at the water’s edge and the village life of Gal Oya.',
+    banner: IMAGES.paddyFieldsPanorama,
+    bannerAlt: 'Wide view across bright green paddy fields to the lantern-lit huts and hills at dusk.',
   },
   '/contact': {
-    kicker: 'Contact · Location & Enquiries',
+    kicker: 'Contact · Gal Oya Paddy Huts',
     title: 'Reach Our\nVillage Hosts',
-    lead: 'Located 18 minutes from Senanayake Samudraya bund in Inginiyagala, with direct scenic transfers from Kandy, Ella, and Batticaloa.',
-    banner: IMAGES.villageHearth,
-    bannerAlt: 'Warm evening hospitality inside the thatched kamatha shelter.',
+    lead: 'Call, message or email our hosts, find us on the map in Polwatta, and plan your journey to the paddy fields.',
+    banner: IMAGES.propertyAerial,
+    bannerAlt: 'Top-down aerial view of Gal Oya Paddy Huts: four huts, the main house and pond, surrounded by paddy fields.',
   },
 };
 
 export default function PageLayout(props: PageProps) {
-  const { route, onNavigate, onOpenReservation } = props;
+  const { route, onNavigate } = props;
   const Page = pages[route];
   const meta = ROUTE_META[route];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf9f5]">
-      <Navbar
-        currentRoute={route}
-        onNavigate={onNavigate}
-        onOpenReservation={() => onOpenReservation()}
-        variant="solid"
-      />
+      {/* Page hero: full-width background photo with the title over it */}
+      {/* z-[45]: the sticky navbar and its side menu live inside this hero, so the hero must sit above
+          the rest of the page (and the WhatsApp button) or later sections slide over the navbar. */}
+      <section className="relative isolate z-[45] flex min-h-[560px] flex-col overflow-hidden bg-[#182322] text-white md:min-h-[72svh]">
+        <img
+          src={meta.banner}
+          alt={meta.bannerAlt}
+          fetchPriority="high"
+          className="absolute inset-0 -z-20 h-full w-full object-cover animate-[page-hero-zoom_1.6s_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none"
+        />
+        {/* Shade so the white text stays readable on any photo */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0f1d19]/90 via-[#0f1d19]/35 to-[#0f1d19]/55" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0f1d19]/70 via-[#0f1d19]/20 to-transparent" />
 
-      {/* Page Intro Banner */}
-      <section className="forest-contour-bg text-white py-16 md:py-24 px-6 md:px-10">
-        <div className="max-w-[1140px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6">
+        <Navbar currentRoute={route} onNavigate={onNavigate} variant="overlay" />
+
+        <div className="mx-auto flex w-full max-w-[1140px] flex-1 items-end px-6 pb-14 pt-10 md:px-10 md:pb-20">
+          <div className="max-w-[640px]">
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="text-xs uppercase tracking-[0.16em] text-white/70 hover:text-[#c89d54] transition-colors mb-5 cursor-pointer"
+              className="mb-6 cursor-pointer text-xs uppercase tracking-[0.16em] text-white/75 transition-colors hover:text-[#f0c778]"
             >
-              ← Back to Sanctuary Home
+              ← Back to Home
             </button>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#c89d54] mb-3">
+            <p className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-[#f0c778]">
+              <span aria-hidden="true" className="h-px w-10 bg-current" />
               {meta.kicker}
             </p>
             <StaggerHeading
               text={meta.title}
               as="h1"
               immediate
-              className="text-4xl sm:text-5xl md:text-[64px] font-medium leading-[1.06] text-white mb-5"
+              className="mb-6 text-[44px] font-medium leading-[1.04] text-white sm:text-6xl md:text-[76px] [text-shadow:0_2px_24px_rgba(0,0,0,0.25)]"
             />
-            <p className="text-[15px] md:text-base leading-[1.65] text-white/85 max-w-[48ch]">
+            <p className="max-w-[52ch] text-[15px] leading-[1.7] text-white/90 md:text-[17px]">
               {meta.lead}
             </p>
-          </div>
-          <div className="lg:col-span-6 h-[280px] sm:h-[360px] overflow-hidden bg-[#182822]">
-            <img
-              src={meta.banner}
-              alt={meta.bannerAlt}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
           </div>
         </div>
       </section>
@@ -114,7 +122,6 @@ export default function PageLayout(props: PageProps) {
       <Footer
         currentRoute={route}
         onNavigate={onNavigate}
-        onOpenReservation={() => onOpenReservation()}
       />
     </div>
   );

@@ -3,59 +3,138 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { IMAGES, PageRoute, VIDEOS } from '../data/galOyaData';
 import { PrimaryButton } from './MotionPrimitives';
 import { Navbar } from './Navbar';
+import { BotanicalBackground } from './BotanicalBackground';
 
 interface HeroSectionProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute, section?: string) => void;
-  onOpenReservation: () => void;
   skipIntro?: boolean;
 }
 
 const LEFT_LETTERS = ['G', 'A', 'L'];
 const RIGHT_LETTERS = ['O', 'Y', 'A'];
-const EASE_HERO: [number, number, number, number] = [0.76, 0, 0.24, 1];
 const EASE_TEXT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+// Gentle in-out curve for the full-screen expansion (no abrupt start).
+const EASE_EXPAND: [number, number, number, number] = [0.65, 0, 0.25, 1];
 
 export function HeroSection({
   currentRoute,
   onNavigate,
-  onOpenReservation,
   skipIntro = false,
 }: HeroSectionProps) {
   const prefersReduced = useReducedMotion();
   const instant = Boolean(skipIntro || prefersReduced);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoHostRef = useRef<HTMLDivElement>(null);
+  const [saveData] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+  );
   const [videoError, setVideoError] = useState(false);
 
   // Phases: 0 = letters rising, 1 = center box opening, 2 = full-bleed expanded, 3 = hero copy settled
   const [phase, setPhase] = useState<number>(instant ? 3 : 0);
 
   useEffect(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    const hostEl = videoHostRef.current;
+    const sectionEl = sectionRef.current;
+    if (!hostEl || !sectionEl || prefersReduced || saveData) return;
+
+    // index.html starts downloading the video before the JS bundle loads; adopt that element so
+    // playback can begin as soon as React renders, instead of only then starting the download.
+    // It stays on window so returning to the home page reuses what is already buffered.
+    const win = window as Window & { __heroVideo?: HTMLVideoElement };
+    let videoEl = win.__heroVideo;
+    if (!videoEl || videoEl.error) {
+      videoEl = document.createElement('video');
+      videoEl.src = VIDEOS.heroAerial;
+      videoEl.poster = VIDEOS.heroAerialPoster;
+      videoEl.preload = 'auto';
+      videoEl.loop = true;
+      videoEl.autoplay = true;
+      win.__heroVideo = videoEl;
+    }
+    videoEl.muted = true;
+    videoEl.defaultMuted = true;
+    videoEl.setAttribute('muted', '');
+    videoEl.playsInline = true;
+    videoEl.setAttribute('playsinline', '');
+    videoEl.disablePictureInPicture = true;
+    videoEl.dataset.testid = 'hero-bg-video';
+    videoEl.setAttribute('aria-label', 'Aerial view of emerald rice paddies and forested valley hills in Gal Oya');
+    videoEl.className = 'w-[100vw] h-[100dvh] max-w-none shrink-0 object-cover will-change-transform transform-gpu';
+    hostEl.appendChild(videoEl);
+    const video = videoEl;
+
+    const onError = () => setVideoError(true);
+    video.addEventListener('error', onError);
+
+    // A refused or interrupted play() is not a broken video: keep the video and retry later,
+    // instead of swapping it for a still image.
+    const play = () => { video.play().catch(() => {}); };
+    play();
+
+    // Keep the loop going even if a browser stops at the end or pauses it in the background.
+    const restart = () => { video.currentTime = 0; play(); };
+    let inView = true;
+    const resumeIfVisible = () => { if (!document.hidden && inView) play(); };
+    video.addEventListener('ended', restart);
+    document.addEventListener('visibilitychange', resumeIfVisible);
+
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        videoEl.pause();
-      } else if (videoEl.getAttribute('src')) {
-        videoEl.play().catch(() => setVideoError(true));
-      } else if (phase === 3) {
-        videoEl.src = VIDEOS.heroAerial;
-        videoEl.play().catch(() => setVideoError(true));
+      inView = entry.isIntersecting;
+      if (!inView) {
+        video.pause();
+      } else {
+        play();
       }
     });
-    observer.observe(videoEl);
-    return () => observer.disconnect();
-  }, [prefersReduced, phase]);
+    observer.observe(sectionEl);
+    return () => {
+      observer.disconnect();
+      video.pause();
+      video.removeEventListener('error', onError);
+      video.removeEventListener('ended', restart);
+      document.removeEventListener('visibilitychange', resumeIfVisible);
+      video.remove();
+    };
+  }, [prefersReduced, saveData]);
+
+  // The GAL OYA intro works like a loading screen: hold the page still until the transition finishes.
+  const introPlaying = !instant && phase < 3;
+  useEffect(() => {
+    if (!introPlaying) return;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    const block = (event: Event) => event.preventDefault();
+    const blockKeys = (event: KeyboardEvent) => {
+      if ([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) event.preventDefault();
+    };
+    window.addEventListener('wheel', block, { passive: false });
+    window.addEventListener('touchmove', block, { passive: false });
+    window.addEventListener('keydown', blockKeys);
+    return () => {
+      root.style.overflow = previousOverflow;
+      window.removeEventListener('wheel', block);
+      window.removeEventListener('touchmove', block);
+      window.removeEventListener('keydown', blockKeys);
+    };
+  }, [introPlaying]);
 
   useEffect(() => {
     if (instant) {
       setPhase(3);
       return;
     }
-    const t1 = window.setTimeout(() => setPhase(1), 280);
-    const t2 = window.setTimeout(() => setPhase(2), 760);
-    const t3 = window.setTimeout(() => setPhase(3), 1250);
+    // Let GAL OYA finish rising and hold it on screen before the box opens.
+    const HOLD_MS = 450;
+    const t1 = window.setTimeout(() => setPhase(1), HOLD_MS);
+    // Start the full-screen expansion once the first opening has settled, so the motion never stalls mid-way.
+    const t2 = window.setTimeout(() => setPhase(2), HOLD_MS + 560);
+    const t3 = window.setTimeout(() => setPhase(3), HOLD_MS + 1300);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -65,22 +144,34 @@ export function HeroSection({
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Gal Oya Paddy Huts Hero"
-      className="relative w-full min-h-[100dvh] forest-contour-bg text-white overflow-hidden flex flex-col justify-between"
+      className="relative w-full min-h-[100dvh] bg-[#faf9f5] text-white overflow-hidden flex flex-col justify-between"
     >
-      <Navbar
-        currentRoute={currentRoute}
-        onNavigate={onNavigate}
-        onOpenReservation={onOpenReservation}
-        variant="overlay"
-      />
+      {/* Navbar appears once the video has filled the screen (white text would vanish on the cream intro) */}
+      <motion.div
+        className="relative z-[45]"
+        initial={instant ? false : { opacity: 0 }}
+        animate={{ opacity: phase >= 3 ? 1 : 0 }}
+        transition={{ duration: 0.6, ease: EASE_TEXT }}
+        style={{ pointerEvents: phase >= 3 ? 'auto' : 'none' }}
+      >
+        <Navbar
+          currentRoute={currentRoute}
+          onNavigate={onNavigate}
+          variant="overlay"
+        />
+      </motion.div>
+
+      {/* Swaying botanical frame (same animation as the footer), behind the GAL OYA intro */}
+      <BotanicalBackground placement="hero" />
 
       {/* Signature Expanding Center Hero Reveal */}
       <div
         className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
         aria-hidden="true"
       >
-        <div className="relative font-heading uppercase text-white flex items-center justify-center whitespace-nowrap leading-[0.75] text-[clamp(3.25rem,11.5vw,11.5rem)]">
+        <div className="relative font-heading uppercase text-[#20372f] flex items-center justify-center whitespace-nowrap leading-[0.75] text-[clamp(3.25rem,11.5vw,11.5rem)]">
           {/* Center Growing Visual Box */}
           <motion.div
             className="relative flex items-center justify-center overflow-hidden bg-[#182322] shrink-0"
@@ -96,30 +187,23 @@ export function HeroSection({
                 ? { width: '1.18em', height: '0.78em' }
                 : { width: '100vw', height: '100dvh' }
             }
-            transition={{
-              duration: phase >= 2 ? 1.15 : 0.95,
-              ease: EASE_HERO,
-            }}
+            transition={
+              phase >= 2
+                ? { duration: 1.3, ease: EASE_EXPAND }
+                : { duration: 0.6, ease: EASE_TEXT }
+            }
           >
-            {!videoError && !prefersReduced ? (
-              <video
-                ref={videoRef}
-                data-testid="hero-bg-video"
-                poster={IMAGES.heroPaddyHuts}
-                
-                muted
-                loop
-                playsInline
-                preload="none"
-                disablePictureInPicture
-                onError={() => setVideoError(true)}
-                aria-label="Aerial view of emerald rice paddies and forested valley hills in Gal Oya"
-                className="w-[100vw] h-[100dvh] max-w-none shrink-0 object-cover will-change-transform transform-gpu"
+            {!videoError && !prefersReduced && !saveData ? (
+              // The <video> is attached here by the effect above (see index.html).
+              <div
+                ref={videoHostRef}
+                className="relative w-[100vw] h-[100dvh] max-w-none shrink-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${VIDEOS.heroAerialPoster})` }}
               />
             ) : (
               <img
-                src={IMAGES.heroPaddyHuts}
-                alt="Traditional thatched Gal Oya Paddy Huts raised on stilts above golden-lit rice fields"
+                src={IMAGES.hutsLanternPathway}
+                alt="Gal Oya Paddy Huts and lantern-lit paths among green rice fields at dusk"
                 referrerPolicy="no-referrer"
                 className="w-[100vw] h-[100dvh] max-w-none shrink-0 object-cover"
               />
@@ -132,10 +216,10 @@ export function HeroSection({
           <motion.div
             className="absolute right-full top-1/2 -translate-y-1/2 flex justify-end overflow-hidden pr-1 md:pr-2"
             animate={{
-              x: phase >= 1 ? '-0.08em' : '0em',
+              x: phase >= 1 ? '-0.16em' : '-0.12em',
               opacity: phase >= 2 ? 0 : 1,
             }}
-            transition={{ duration: 0.9, ease: EASE_HERO }}
+            transition={{ duration: 1.1, ease: EASE_EXPAND }}
           >
             {LEFT_LETTERS.map((letter, idx) => (
               <span key={idx} className="inline-block overflow-hidden">
@@ -159,10 +243,10 @@ export function HeroSection({
           <motion.div
             className="absolute left-full top-1/2 -translate-y-1/2 flex justify-start overflow-hidden pl-1 md:pl-2"
             animate={{
-              x: phase >= 1 ? '0.08em' : '0em',
+              x: phase >= 1 ? '0.16em' : '0.12em',
               opacity: phase >= 2 ? 0 : 1,
             }}
-            transition={{ duration: 0.9, ease: EASE_HERO }}
+            transition={{ duration: 1.1, ease: EASE_EXPAND }}
           >
             {RIGHT_LETTERS.map((letter, idx) => (
               <span key={idx} className="inline-block overflow-hidden">
@@ -224,7 +308,7 @@ export function HeroSection({
             <PrimaryButton
               label="Explore The Huts"
               variant="light"
-              onClick={() => onNavigate('/', 'huts')}
+              onClick={() => onNavigate('/accommodation')}
             />
           </motion.div>
         </div>

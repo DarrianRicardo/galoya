@@ -148,7 +148,7 @@ export function AboutPage({ activeSection, onNavigate }: PageProps) {
                 <SecondaryButton
                   label="Explore Farming & Wildlife"
                   variant="dark"
-                  onClick={() => onNavigate('/seasonal-experiences', 'activities')}
+                  onClick={() => onNavigate('/seasonal-experiences', 'village-experiences')}
                 />
               ) : null}
             </div>

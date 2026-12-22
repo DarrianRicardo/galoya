@@ -56,11 +56,11 @@ export function DiscoverMarqueeSection({
     >
       <div className="max-w-[1140px] mx-auto px-6 md:px-10 mb-14 md:mb-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <div className="max-w-[460px]">
+          <div className="shrink-0">
             <StaggerHeading
-              text={'Discover\nGal Oya'}
+              text="Discover Gal Oya"
               as="h2"
-              className="text-4xl md:text-[56px] font-medium leading-[1.1] text-[#2e4343]"
+              className="text-4xl md:text-[56px] font-medium leading-[1.1] text-[#2e4343] whitespace-nowrap"
             />
           </div>
           <div className="max-w-[460px] flex flex-col items-start gap-5">

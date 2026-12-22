@@ -1,13 +1,13 @@
+import { BrandEmblem } from './BrandEmblem';
 import { FooterPlatforms } from './FooterPlatforms';
 import { BotanicalBackground } from './BotanicalBackground';
 import { ChevronUp } from 'lucide-react';
 import { PageRoute } from '../data/galOyaData';
-import { WhatsAppGlyph } from './WhatsAppButton';
+import { WHATSAPP_NUMBER, WhatsAppGlyph } from './WhatsAppButton';
 
 interface FooterProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute, section?: string) => void;
-  onOpenReservation: () => void;
 }
 
 const PRIMARY_FOOTER_ITEMS: { label: string; route: PageRoute; section?: string }[] = [
@@ -15,19 +15,18 @@ const PRIMARY_FOOTER_ITEMS: { label: string; route: PageRoute; section?: string 
   { label: 'ABOUT US', route: '/about' },
   { label: 'ACCOMMODATION', route: '/', section: 'huts' },
   { label: 'EXPERIENCES', route: '/seasonal-experiences' },
-  { label: 'GALLERY', route: '/', section: 'gallery' },
+  { label: 'GALLERY', route: '/gallery' },
 ];
 
 const SECONDARY_FOOTER_COL_1: { label: string; route: PageRoute; section?: string }[] = [
   { label: 'Our Story', route: '/about', section: 'our-story' },
   { label: 'Property', route: '/about', section: 'property' },
-  { label: 'Nature & Safaris', route: '/seasonal-experiences', section: 'nature' },
-  { label: 'Ayurveda & Stream', route: '/spa-wellness' },
+  { label: 'Nature & Safaris', route: '/seasonal-experiences', section: 'adventures' },
   { label: 'Online Journal', route: '/', section: 'journal' },
   { label: 'Contact Us', route: '/contact' },
 ];
 
-export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterProps) {
+export function Footer({ currentRoute, onNavigate }: FooterProps) {
   const handleScrollTop = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -47,39 +46,7 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
             className="flex flex-col items-center group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#20372f]"
             aria-label="Gal Oya Paddy Huts Home"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 64 56"
-              fill="none"
-              className="w-16 h-14 text-[#20372f] mb-2.5"
-              aria-hidden="true"
-            >
-              <circle cx="32" cy="24" r="19" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.1" />
-              <path
-                d="M24 23C24 18.6 27.6 15 32 15C36.4 15 40 18.6 40 23H24Z"
-                stroke="#46665b"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M32 9V12M20 13L22.2 15.2M44 13L41.8 15.2M15 24H18.5M45.5 24H49"
-                stroke="#c89d54"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M15 32.5C21 29.5 26.5 29.5 32 32.5C37.5 35.5 43 35.5 49 32.5"
-                stroke="currentColor"
-                strokeWidth="1.45"
-                strokeLinecap="round"
-              />
-              <path
-                d="M19 39C24 36.6 28.2 36.6 32 39C35.8 41.4 40 41.4 45 39"
-                stroke="currentColor"
-                strokeOpacity="0.55"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-              />
-            </svg>
+            <BrandEmblem tone="dark" className="w-28 h-28 mb-4" />
             <span className="font-heading text-3xl text-[#20372f] tracking-[0.02em] leading-tight">
               Gal Oya Paddy Huts
             </span>
@@ -93,9 +60,9 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
             <p className="text-sm leading-[1.65] text-[#20372f]">
               Gal Oya Paddy Huts,
               <br />
-              Paddy Bund Lane, Senanayake Samudraya,
+              Polwatta 32032,
               <br />
-              Inginiyagala, Sri Lanka.
+              Sri Lanka.
             </p>
           </div>
 
@@ -105,10 +72,10 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
               Phone
             </p>
             <a
-              href="tel:+94632247810"
+              href="tel:+94743625066"
               className="text-sm text-[#20372f] hover:text-[#46665b] transition-colors tabular-nums"
             >
-              +94 63 224 7810
+              +94 74 362 5066
             </a>
           </div>
 
@@ -122,14 +89,14 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
               onClick={() => onNavigate('/contact', 'enquiries')}
               className="text-sm text-[#20372f] hover:text-[#46665b] transition-colors cursor-pointer"
             >
-              stay@galoyapaddyhuts.lk
+              info@galoyapaddyhuts.com
             </button>
           </div>
 
           {/* Circular Social Media Icons */}
           <div className="flex items-center justify-center gap-3 mt-7">
             <a
-              href="https://wa.me/94632247810"
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp Concierge"
@@ -243,7 +210,7 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
               </ul>
             </nav>
 
-            {/* Secondary navigation and reservations */}
+            {/* Secondary navigation and review platforms */}
             <div className="sm:col-span-7 flex flex-col justify-between gap-10">
               <nav
                 aria-label="Footer Secondary Navigation"
@@ -263,13 +230,6 @@ export function Footer({ currentRoute, onNavigate, onOpenReservation }: FooterPr
                   ))}
                 </ul>
                 <div className="w-fit max-w-full">
-                  <button
-                    type="button"
-                    onClick={onOpenReservation}
-                    className="cursor-pointer text-[#2e4343]/85 transition-colors hover:text-[#20372f]"
-                  >
-                    Reservations
-                  </button>
                   <FooterPlatforms />
                 </div>
               </nav>

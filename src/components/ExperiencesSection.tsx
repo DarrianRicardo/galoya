@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { PageRoute, SEASONAL_EXPERIENCES } from '../data/galOyaData';
 import { SecondaryButton, SlideText, StaggerHeading } from './MotionPrimitives';
 import { ExperienceCard } from './ExperienceCard';
-import { wrapIndex } from '../utils/bookingLogic';
+import { wrapIndex } from '../utils/helpers';
 
 interface ExperiencesSectionProps {
   onNavigate: (route: PageRoute) => void;
@@ -61,10 +61,10 @@ export function ExperiencesSection({ onNavigate }: ExperiencesSectionProps) {
         <div className="flex items-center justify-between mb-6">
           <div className="text-xs tracking-[0.2em] uppercase text-[#46665b] tabular-nums">
             <span className="font-semibold text-[#20372f]">
-              0{activeIndex + 1}
+              {String(activeIndex + 1).padStart(2, '0')}
             </span>
             <span className="mx-2 text-[#2e4343]/35">/</span>
-            <span>0{SEASONAL_EXPERIENCES.length}</span>
+            <span>{String(SEASONAL_EXPERIENCES.length).padStart(2, '0')}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -103,9 +103,10 @@ export function ExperiencesSection({ onNavigate }: ExperiencesSectionProps) {
             >
               <ExperienceCard
                 title={exp.title}
-                kicker={exp.season}
+                kicker={exp.category}
                 description={exp.description}
                 image={exp.image}
+                imagePosition={exp.imagePosition}
                 alt={exp.alt}
                 ctaLabel="Explore"
                 onExplore={() => onNavigate(exp.route)}

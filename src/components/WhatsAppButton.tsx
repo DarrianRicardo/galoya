@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Send, X } from 'lucide-react';
 
-const WHATSAPP_NUMBER = '94632247810';
+export const WHATSAPP_NUMBER = '94743625066';
+export const WHATSAPP_DISPLAY = '+94 74 362 5066';
 
 const QUICK_TOPICS = [
   'Check hut availability',

@@ -3,19 +3,29 @@ import { MotionConfig } from 'framer-motion';
 
 import { JournalArticle, PageRoute } from './data/galOyaData';
 import { HomePage } from './pages/HomePage';
+import PageLayout from './components/PageLayout';
 import { WhatsAppButton } from './components/WhatsAppButton';
 
-const PageLayout = lazy(() => import('./components/PageLayout'));
-const ReservationModal = lazy(() => import('./components/ReservationModal').then(m => ({ default: m.ReservationModal })));
 const LightboxModal = lazy(() => import('./components/LightboxModal').then(m => ({ default: m.LightboxModal })));
 
 const KNOWN_ROUTES: PageRoute[] = [
   '/',
   '/about',
   '/seasonal-experiences',
-  '/spa-wellness',
+  '/accommodation',
+  '/gallery',
   '/contact',
 ];
+
+const SITE_NAME = 'Gal Oya Paddy Huts';
+const PAGE_TITLES: Record<PageRoute, string> = {
+  '/': `${SITE_NAME} — Traditional Village Sanctuary, Sri Lanka`,
+  '/about': `About Us · ${SITE_NAME}`,
+  '/seasonal-experiences': `Experiences · ${SITE_NAME}`,
+  '/accommodation': `Accommodation · ${SITE_NAME}`,
+  '/gallery': `Gallery · ${SITE_NAME}`,
+  '/contact': `Contact · ${SITE_NAME}`,
+};
 
 function getInitialRoute(): PageRoute {
   const path = (window.location.pathname.replace(/\/+$/, '') || '/') as PageRoute;
@@ -36,10 +46,21 @@ function scrollToSection(id: string) {
 export default function App() {
   const [route, setRoute] = useState<PageRoute>(getInitialRoute);
   const [activeSection, setActiveSection] = useState<string | undefined>(getInitialSection);
-  const [reservationOpen, setReservationOpen] = useState(false);
-  const [selectedHutId, setSelectedHutId] = useState<string | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<{ src: string; alt: string } | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<JournalArticle | null>(null);
+
+  // Old or mistyped addresses (e.g. the removed /spa-wellness page) show the homepage, so fix the address bar to match.
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (!KNOWN_ROUTES.includes(path as PageRoute)) {
+      window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+    }
+  }, []);
+
+  // Give every page its own browser-tab title.
+  useEffect(() => {
+    document.title = PAGE_TITLES[route];
+  }, [route]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -78,37 +99,23 @@ export default function App() {
     };
   }, [route, activeSection]);
 
-  const handleOpenReservation = (hutId?: string) => {
-    setSelectedHutId(hutId ?? null);
-    setReservationOpen(true);
-  };
-
   return (
     <MotionConfig reducedMotion="user">
       {route !== '/' ? (
-        <Suspense fallback={<main role="status" className="p-12">Loading…</main>}>
-          <PageLayout
-            route={route}
-            activeSection={activeSection}
-            onNavigate={handleNavigate}
-            onOpenReservation={handleOpenReservation}
-          />
-        </Suspense>
+        <PageLayout
+          route={route}
+          activeSection={activeSection}
+          onNavigate={handleNavigate}
+        />
       ) : (
         <HomePage
           handleNavigate={handleNavigate}
-          handleOpenReservation={handleOpenReservation}
           setLightboxPhoto={setLightboxPhoto}
           setSelectedArticle={setSelectedArticle}
         />
       )}
 
       <Suspense fallback={null}>
-        {reservationOpen && <ReservationModal
-          initialHutId={selectedHutId}
-          onClose={() => setReservationOpen(false)}
-        />}
-
         {(lightboxPhoto || selectedArticle) && <LightboxModal
           photo={lightboxPhoto}
           article={selectedArticle}

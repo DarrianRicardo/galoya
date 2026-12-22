@@ -14,7 +14,12 @@
       content="Hand-built thatched paddy huts amidst 45 acres of living rice terraces, clay-pot village hearth dining, and misty lake boat safaris in Gal Oya."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/huts_lantern_pathway_dusk.jpeg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/images/huts_lantern_pathway_dusk.jpeg" />
+    <meta name="theme-color" content="#20372f" />
+    <link rel="icon" type="image/jpeg" href="/logo-192.jpg" />
+    <link rel="apple-touch-icon" href="/logo-192.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +29,34 @@
   </head>
   <body class="bg-[#faf9f5] text-[#2e4343] antialiased selection:bg-[#20372f] selection:text-[#faf9f5]">
     <div id="root"></div>
+    <script>
+      // Start downloading the home-page hero video now, instead of after the JS bundle has
+      // loaded and React has rendered. HeroSection adopts this element (window.__heroVideo),
+      // so the video is fetched once. Must match VIDEOS in src/data/galOyaData.ts.
+      (function () {
+        try {
+          if (window.location.pathname.replace(/\/+$/, '') !== '') return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (navigator.connection && navigator.connection.saveData) return;
+          var poster = new Image();
+          poster.fetchPriority = 'high';
+          poster.src = '/images/hero_video_poster.jpg';
+          var v = document.createElement('video');
+          v.muted = true;
+          v.defaultMuted = true;
+          v.setAttribute('muted', '');
+          v.playsInline = true;
+          v.setAttribute('playsinline', '');
+          v.loop = true;
+          v.autoplay = true;
+          v.preload = 'auto';
+          v.poster = '/images/hero_video_poster.jpg';
+          v.src = '/gal-oya.mp4';
+          v.load();
+          window.__heroVideo = v;
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

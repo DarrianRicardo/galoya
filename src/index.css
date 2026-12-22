@@ -121,3 +121,14 @@
     scroll-behavior: auto;
   }
 }
+
+@keyframes nav-slide-down {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+/* Slow settle-in for the inner page hero photos */
+@keyframes page-hero-zoom {
+  from { transform: scale(1.08); opacity: 0.6; }
+  to { transform: scale(1); opacity: 1; }
+}

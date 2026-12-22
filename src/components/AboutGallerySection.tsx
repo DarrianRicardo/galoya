@@ -1,7 +1,7 @@
 import { BotanicalBackground } from './BotanicalBackground';
 import { useRef, useState } from 'react';
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from 'framer-motion';
-import { IMAGES, PageRoute } from '../data/galOyaData';
+import { ACCOMMODATION_IMAGES, IMAGES, PROPERTY_IMAGES, type PageRoute } from '../data/galOyaData';
 import { SecondaryButton, SlideText, StaggerHeading } from './MotionPrimitives';
 
 interface AboutGallerySectionProps {
@@ -10,25 +10,25 @@ interface AboutGallerySectionProps {
 }
 
 const LEFT_PHOTOS = [
-  { src: IMAGES.riverSafari, alt: 'Outrigger boat crossing Gal Oya lake with wild elephants' },
-  { src: IMAGES.villageHearth, alt: 'Clay-pot feast served on fresh lotus leaves' },
-  { src: IMAGES.hutInterior, alt: 'Teakwood veranda overlooking green paddy fields' },
-  { src: IMAGES.herbalAyurveda, alt: 'Stone herbal bath beneath Kumbuk forest canopy' },
-  { src: IMAGES.harvestGathering, alt: 'Lantern-lit dinner on earthen paddy bund' },
-  { src: IMAGES.heroPaddyHuts, alt: 'Thatched mud huts in golden sunrise terraces' },
-  { src: IMAGES.hutInterior, alt: 'Handloom cotton bedding and brass oil lamp' },
-  { src: IMAGES.villageHearth, alt: 'Warm evening glow inside the kamatha pavilion' },
+  { src: IMAGES.hutsLanternPathway, alt: 'The huts and lantern-lit paths at dusk' },
+  { src: PROPERTY_IMAGES.diningPavilionWide, alt: 'Open dining pavilion looking out to the rice fields' },
+  { src: PROPERTY_IMAGES.bedroomDaylight, alt: 'Tent bedroom open to the paddy fields' },
+  { src: PROPERTY_IMAGES.gardenPond, alt: 'Stepping stones around the garden pond' },
+  { src: ACCOMMODATION_IMAGES.tentsAtNight, alt: 'The tented huts lit up at night' },
+  { src: PROPERTY_IMAGES.clayHearth, alt: 'Clay pots on the wood-fired hearth' },
+  { src: PROPERTY_IMAGES.loungeArea, alt: 'Rattan chairs in the open-sided lounge' },
+  { src: ACCOMMODATION_IMAGES.tentsDaytime, alt: 'A farmer ploughing beside the huts' },
 ];
 
 const RIGHT_PHOTOS = [
-  { src: IMAGES.villageHearth, alt: 'Kamatha village dining under woven palm eaves' },
-  { src: IMAGES.hutInterior, alt: 'Woven bamboo blinds and cane veranda chairs' },
-  { src: IMAGES.heroPaddyHuts, alt: 'Aerial view of Gal Oya paddy huts at dawn' },
-  { src: IMAGES.harvestGathering, alt: 'Twilight lantern gathering by the rice fields' },
-  { src: IMAGES.riverSafari, alt: 'Misty morning boat ride on Senanayake Samudraya' },
-  { src: IMAGES.herbalAyurveda, alt: 'Ayurveda meditation deck by the forest brook' },
-  { src: IMAGES.villageHearth, alt: 'Handloom table setting with brass lamps' },
-  { src: IMAGES.riverSafari, alt: 'Wild Asian elephants along the reservoir shore' },
+  { src: PROPERTY_IMAGES.gateSign, alt: 'The carved Gal Oya Paddy Huts sign on the gate' },
+  { src: IMAGES.wildlifeElephants, alt: 'Wild elephants at the edge of the lake' },
+  { src: PROPERTY_IMAGES.diningTableSet, alt: 'Dining table set with clay cups' },
+  { src: ACCOMMODATION_IMAGES.bedroom, alt: 'Tent bedroom glowing with rattan lamps' },
+  { src: IMAGES.paddyFieldsPanorama, alt: 'Wide view across the paddy fields' },
+  { src: PROPERTY_IMAGES.clayHouse, alt: 'The ochre clay-plastered house' },
+  { src: ACCOMMODATION_IMAGES.diningPavilion, alt: 'Dining table overlooking the fields and huts' },
+  { src: IMAGES.propertyAerial, alt: 'The property seen from above' },
 ];
 
 function GalleryThumb({
